@@ -1,0 +1,34 @@
+import {test,expect} from '@playwright/test';
+test('XM is rendered once, plays with FFT, seeks and survives reload',async({page})=>{
+ await page.goto('/');await page.locator('[data-ready=true]').waitFor();
+ await page.getByRole('button',{name:'Music Library',exact:true}).click();
+ await page.getByLabel('Choose audio files').setInputFiles('output/audio-fixtures/fixture-xm.xm');
+ const song=page.getByRole('button',{name:'Play NOVA XM Test',exact:true});await song.click();
+ await expect.poll(async()=>Number(await page.getByRole('slider',{name:'Seek',exact:true}).inputValue())).toBeGreaterThan(.3);
+ await page.getByRole('slider',{name:'Seek',exact:true}).fill('3');
+ await expect.poll(async()=>Number(await page.getByRole('slider',{name:'Seek',exact:true}).inputValue())).toBeGreaterThanOrEqual(3);
+ await page.getByRole('button',{name:'Home',exact:true}).click();
+ await expect.poll(async()=>Number(await page.locator('.nova-wave').getAttribute('data-energy'))).toBeGreaterThan(.01);
+ await page.getByRole('button',{name:'Pause',exact:true}).click();
+ await page.reload();await page.locator('[data-ready=true]').waitFor();
+ await page.getByRole('button',{name:'Play',exact:true}).click();
+ await expect.poll(async()=>Number(await page.getByRole('slider',{name:'Seek',exact:true}).inputValue())).toBeGreaterThan(3);
+ await page.getByRole('button',{name:'Music Library',exact:true}).click();
+ await page.getByLabel('Choose audio files').setInputFiles({name:'broken.xm',mimeType:'audio/x-xm',buffer:Buffer.from('broken module')});
+ await expect(page.locator('.toast')).toHaveText('XM conversion failed.');
+ await expect(page.getByRole('button',{name:'Play broken',exact:true})).toHaveCount(0);
+});
+test('XM decoder is available offline on first import',async({page,context})=>{
+ await page.goto('/');await page.locator('[data-ready=true]').waitFor();await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
+ await page.reload();await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
+ await context.setOffline(true);
+ await page.getByRole('button',{name:'Music Library',exact:true}).click();
+ await page.getByLabel('Choose audio files').setInputFiles('output/audio-fixtures/fixture-xm.xm');
+ await page.getByRole('button',{name:'Play NOVA XM Test',exact:true}).click();
+ await expect.poll(async()=>Number(await page.getByRole('slider',{name:'Seek',exact:true}).inputValue())).toBeGreaterThan(.3);
+ page.once('dialog',dialog=>dialog.accept());
+ await page.getByRole('button',{name:'Options for NOVA XM Test',exact:true}).click();
+ await page.getByRole('button',{name:'Remove from library',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Play NOVA XM Test',exact:true})).toHaveCount(0);
+ await expect.poll(()=>page.evaluate(async()=>{const root=await navigator.storage.getDirectory();const dir=await root.getDirectoryHandle('nova-xm-cache');let count=0;for await(const entry of (dir as any).values())count++;return count;})).toBe(0);
+});
