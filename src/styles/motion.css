@@ -1,0 +1,60 @@
+@keyframes nova-sheet-enter{from{opacity:.45;transform:translate3d(0,22px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes nova-queue-enter{from{opacity:.52;transform:translate3d(0,-9px,0)}to{opacity:1;transform:none}}
+@keyframes nova-cover-enter{from{opacity:.28;transform:scale(.94) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes nova-copy-enter{from{opacity:.44;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes nova-glass-shimmer{from{transform:rotate(-24deg);opacity:.25}to{transform:rotate(23deg);opacity:.58}}
+@keyframes nova-row-select{from{background-color:color-mix(in srgb,var(--accent) 25%,transparent)}to{background-color:color-mix(in srgb,var(--accent) 12%,transparent)}}
+@media(max-width:850px){
+ .player-overlay>.now-playing{animation:nova-sheet-enter 380ms cubic-bezier(.18,.78,.24,1) both}
+ .queue-screen,.mini-player{animation:nova-queue-enter 290ms cubic-bezier(.2,.72,.24,1) both}
+ .disc-stage .disc-cover,.mini-player .track-summary .artwork{animation:nova-cover-enter 400ms cubic-bezier(.17,.74,.24,1) both}
+ .track-swap,.now-title .track-swap{animation:nova-copy-enter 275ms ease-out both}
+ .glass-disc::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 75deg,transparent,#d8dcff28 58deg,transparent 118deg,transparent 227deg,#d8d5ff2c 267deg,transparent 327deg);opacity:.25}
+ .glass-disc[data-playing=true]::after{animation:nova-glass-shimmer 6s ease-in-out infinite alternate}
+ .glass-disc{touch-action:none}
+ .mini-progress{width:100%;transform-origin:left center;transition:transform .27s linear}
+ .tracks-queue .track-row{border-radius:12px;transition:background-color 220ms,box-shadow 220ms}
+ .tracks-queue .track-row.selected{background-color:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:inset 2px 0 0 var(--accent);animation:nova-row-select 360ms ease-out}
+ .tracks-queue .track-entry{transition:transform 160ms ease-out}
+ .tracks-queue .track-entry:active{transform:scale(.982)}
+}
+@media(prefers-reduced-motion:reduce){.glass-disc[data-playing=true]::after{animation:none!important}}
+:root[data-motion=off] .glass-disc[data-playing=true]::after{animation:none!important}
+/* Track state overlays preserve the reference artwork size and row geometry. */
+.track-art{display:block;position:relative;flex:none}
+.track-art .artwork{display:block}
+.track-state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:3px;border-radius:inherit;background:#0c0b2466;opacity:.85;transition:opacity 180ms}
+.track-state i{width:3px;height:4px;background:var(--accent);border-radius:3px}
+.track-row[data-state=playing] .track-state i{animation:nova-meter 700ms ease-in-out infinite alternate}
+.track-row[data-state=playing] .track-state i:nth-child(2){animation-delay:-240ms}
+.track-row[data-state=playing] .track-state i:nth-child(3){animation-delay:-420ms}
+.track-row[data-state=loading] .track-state{background:#171329aa;animation:nova-loading 900ms ease-in-out infinite alternate}
+.track-row[data-state=paused] .track-state i{height:11px}
+.track-row[data-state=paused] .track-state i:last-child{display:none}
+.track-row[data-state=error] .track-state{background:#852f4b99}
+.track-row[data-state=error] .track-state i{background:#fff;height:12px}
+.track-row[data-state=error] .track-state i:not(:first-child){display:none}
+.track-row{transition:background-color 220ms,box-shadow 220ms}
+.track-row .artwork{transition:opacity 200ms,transform 240ms}
+.track-row:active .artwork{transform:scale(.97);opacity:.8}
+@keyframes nova-meter{to{transform:scaleY(3)}}
+@keyframes nova-loading{to{opacity:.3}}
+.import-progress{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-block:16px;color:var(--muted);font-size:.85rem}
+.import-progress progress{max-width:100%;accent-color:var(--accent)}
+.nav-link span,.section-title h1,.section-title h2{white-space:normal;overflow-wrap:anywhere}
+.recent-top{white-space:normal}
+.pills{flex-wrap:wrap}
+.library-filters label{flex-wrap:wrap}
+.settings-panel select{max-width:100%}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+:root[data-motion=off] *,:root[data-motion=off] *::before,:root[data-motion=off] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+@keyframes nova-sheet-exit{to{opacity:0;transform:translate3d(0,28px,0) scale(.985)}}
+.player-overlay[data-closing=true]{pointer-events:none}
+.player-overlay[data-closing=true]>.now-playing{animation:nova-sheet-exit 190ms ease-in both}
+.transport .icon-button{transition:color 180ms,background-color 180ms,transform 140ms}
+.transport .icon-button:active{transform:scale(.94)}
+.transport .play-button svg{animation:nova-control-enter 150ms ease-out}
+@keyframes nova-control-enter{from{opacity:.4;transform:scale(.9)}to{opacity:1;transform:none}}
+.track-art{border-radius:30%;overflow:hidden}
+.track-row[data-state=selected] .track-state{background:transparent}
+.track-row[data-state=selected] .track-state i{display:none}
